@@ -640,7 +640,16 @@
           } else if (this.state === GAME_STATES.PAUSED) {
             e.preventDefault();
             this.resumeGame();
+          } else if (this.state === GAME_STATES.LEVEL_SELECT || this.state === GAME_STATES.TUTORIAL) {
+            e.preventDefault();
+            this._setState(GAME_STATES.MAIN_MENU);
           }
+          return;
+        }
+        if (e.code === 'Enter' && this.state === GAME_STATES.MAIN_MENU) {
+          e.preventDefault();
+          this.sound.ensureContext();
+          this.startLevel(this.progress.unlockedLevel || 1);
           return;
         }
         if (e.code === 'KeyR' && (this.state === GAME_STATES.PLAYING || this.state === GAME_STATES.PAUSED)) {
