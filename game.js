@@ -1494,8 +1494,18 @@
       this.combo = 0;
       this.missCount++;
       this.damageFlash = 1;
+      this.missGlitchTimer = 0.85;
       this.screenShake = 14;
       this.sound.playDamage();
+      this.shockwaves.push({
+        radius: ARENA.CORE_RADIUS,
+        maxRadius: ARENA.TARGET_RADIUS + 30,
+        alpha: 0.9,
+        color: '#ff3b5c',
+        lineWidth: 4,
+        cx: 0,
+        cy: 0
+      });
 
       const ex = Math.cos(enemy.angle) * ARENA.CORE_RADIUS;
       const ey = Math.sin(enemy.angle) * ARENA.CORE_RADIUS;
