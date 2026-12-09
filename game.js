@@ -2037,6 +2037,7 @@
       dom.hudScore.classList.toggle('bump', this.scoreBumpTimer > 0);
       dom.hudBestScore.textContent = best.toLocaleString();
       dom.hudAccuracy.textContent = `${acc}%`;
+      dom.hudAccuracy.classList.toggle('warn', this.state === GAME_STATES.PLAYING && acc < cfg.minAccuracy);
       dom.hudBpm.textContent = String(Math.round(this.currentBpm));
 
       // Format MM:SS
@@ -2044,6 +2045,7 @@
       const mins = Math.floor(secs / 60);
       const rem = secs % 60;
       dom.hudTimer.textContent = `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+      dom.hudTimer.classList.toggle('urgent', this.state === GAME_STATES.PLAYING && this.timeRemaining > 0 && this.timeRemaining <= 10);
 
       // Lives pips
       const pips = dom.hudLives.querySelectorAll('.life-pip');
