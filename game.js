@@ -2262,6 +2262,12 @@
         ctx.beginPath();
         ctx.arc(0, 0, rot.radius, rot.angle, rot.angle + rot.span);
         ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        for (const endAngle of [rot.angle, rot.angle + rot.span]) {
+          ctx.beginPath();
+          ctx.arc(Math.cos(endAngle) * rot.radius, Math.sin(endAngle) * rot.radius, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
       }
 
@@ -2281,6 +2287,19 @@
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
         ctx.stroke();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.2;
+        ctx.globalAlpha = 0.75 + this.beatPulse * 0.25;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ff2e93';
+        ctx.beginPath();
+        ctx.arc(x2, y2, 4.5 + this.beatPulse * 2, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
     }
