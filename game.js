@@ -2367,14 +2367,23 @@
 
         ctx.save();
 
-        // Approach lane guide line (subtle)
+        // Approach lane guide line + target-ring landing node
         if (this.blackoutTimer <= 0 && !e.isFake) {
+          const tx = Math.cos(e.angle) * ARENA.TARGET_RADIUS;
+          const ty = Math.sin(e.angle) * ARENA.TARGET_RADIUS;
           ctx.beginPath();
           ctx.moveTo(x, y);
-          ctx.lineTo(Math.cos(e.angle) * ARENA.TARGET_RADIUS, Math.sin(e.angle) * ARENA.TARGET_RADIUS);
-          ctx.strokeStyle = inGood ? 'rgba(34, 243, 255, 0.5)' : 'rgba(148, 163, 184, 0.16)';
-          ctx.lineWidth = inGood ? 2.2 : 1;
+          ctx.lineTo(tx, ty);
+          ctx.strokeStyle = inGood ? 'rgba(34, 243, 255, 0.55)' : 'rgba(148, 163, 184, 0.18)';
+          ctx.lineWidth = inGood ? 2.4 : 1;
           ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(tx, ty, inPerfect ? 6 : inGood ? 5 : 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = inPerfect ? '#22ffa8' : inGood ? '#22f3ff' : 'rgba(148, 163, 184, 0.45)';
+          ctx.globalAlpha = (inGood ? 0.95 : 0.55) * rawSpawn;
+          ctx.fill();
+          ctx.globalAlpha = 1;
         }
 
         // Shrinking timing cue ring around each enemy
@@ -2407,6 +2416,13 @@
         this._drawPolygon(ctx, 0, 0, e.style.size, e.style.sides);
         ctx.fill();
         ctx.stroke();
+
+        if (inGood && !e.isFake) {
+          ctx.beginPath();
+          ctx.arc(0, 0, e.style.size * 0.34, 0, Math.PI * 2);
+          ctx.fillStyle = inPerfect ? '#22ffa8' : '#22f3ff';
+          ctx.fill();
+        }
 
         // Fake glitch marker
         if (e.isFake) {
