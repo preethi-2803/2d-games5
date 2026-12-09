@@ -1705,9 +1705,12 @@
         maxLife: 0.65
       };
 
-      // Combo milestone celebration every 5 hits
+      // Combo milestone celebration & bonus every 5 hits
       if (this.combo > 0 && this.combo % 5 === 0) {
-        this.comboMilestoneText = `🔥 ${this.combo}x COMBO SURGE!`;
+        const milestoneBonus = this.combo * 10;
+        this.score += milestoneBonus;
+        this.scoreBumpTimer = 0.24;
+        this.comboMilestoneText = `🔥 ${this.combo}x COMBO SURGE! (+${milestoneBonus})`;
         this.comboMilestoneTimer = 1.25;
         this.screenShake = Math.max(this.screenShake, 7.5);
         this.shockwaves.push({
