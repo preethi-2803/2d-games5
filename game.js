@@ -1665,9 +1665,20 @@
 
       // If Level 5 Boss: counter-beam damages the Boss!
       if (this.levelCfg.isBoss && this.boss) {
-        this.boss.hp = Math.max(0, this.boss.hp - 1);
+        const bossDmg = (isPerfect && this.combo >= 5) ? 2 : 1;
+        this.boss.hp = Math.max(0, this.boss.hp - bossDmg);
         this.boss.hitFlash = 1;
-        this.boss.recoil = 12;
+        this.boss.recoil = bossDmg > 1 ? 16 : 12;
+        if (bossDmg > 1) {
+          this.floatingTexts.push({
+            x: this.boss.x,
+            y: this.boss.y - 34,
+            text: 'CRIT -2 HP!',
+            color: '#fbbf24',
+            life: 0.7,
+            maxLife: 0.7
+          });
+        }
         this.screenShake = Math.max(this.screenShake, 7);
         this.beams.push({
           x1: ex,
