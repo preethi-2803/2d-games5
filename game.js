@@ -565,7 +565,7 @@
       this.lasers = [];
       this.rotators = [];
       this.judgmentToast = null;
-      this.comboMilestoneText = '';
+      this.timingMeter = null;
       this.comboMilestoneTimer = 0;
       this.missGlitchTimer = 0;
       this.transitionAlpha = 0;
@@ -896,7 +896,7 @@
       this.lasers = [];
       this.rotators = [];
       this.judgmentToast = null;
-      this.comboMilestoneText = '';
+      this.timingMeter = null;
       this.comboMilestoneTimer = 0;
       this.missGlitchTimer = 0;
       this.transitionAlpha = 1;
@@ -1039,6 +1039,10 @@
       if (this.judgmentToast) {
         this.judgmentToast.life -= dt;
         if (this.judgmentToast.life <= 0) this.judgmentToast = null;
+      }
+      if (this.timingMeter) {
+        this.timingMeter.life -= dt;
+        if (this.timingMeter.life <= 0) this.timingMeter = null;
       }
       if (this.displayedScore !== this.score) {
         const diff = this.score - this.displayedScore;
@@ -1447,12 +1451,15 @@
       // Find closest real (non-fake) enemy within goodWindow
       let bestTarget = null;
       let bestAbsDiff = Infinity;
+      let bestSignedDiff = 0;
 
       for (const e of this.enemies) {
         if (e.isFake || e.dead) continue;
-        const diff = Math.abs(this.levelTime - e.targetTime);
+        const signedDiff = this.levelTime - e.targetTime;
+        const diff = Math.abs(signedDiff);
         if (diff <= windows.good && diff < bestAbsDiff) {
           bestAbsDiff = diff;
+          bestSignedDiff = signedDiff;
           bestTarget = e;
         }
       }
@@ -1555,9 +1562,23 @@
       else this.sound.playGood();
       this.sound.playDestroy();
 
+      const offsetMs = Math.round(bestSignedDiff * 1000);
+      const timingTag = Math.abs(offsetMs) <= 15
+        ? 'ON BEAT'
+        : (offsetMs < 0 ? `EARLY ${offsetMs}ms` : `LATE +${offsetMs}ms`);
+
+      this.timingMeter = {
+        signedDiff: bestSignedDiff,
+        maxWindow: windows.good,
+        perfectWindow: windows.perfect,
+        isPerfect,
+        life: 1.15,
+        maxLife: 1.15
+      };
+
       this.judgmentToast = {
         label: isPerfect ? 'PERFECT!' : 'GOOD!',
-        subtext: `+${earned} PTS${this.combo >= 3 ? ` • ${this.combo}x COMBO` : ''}`,
+        subtext: `+${earned} PTS • ${timingTag}`,
         color: isPerfect ? '#22ffa8' : '#38bdf8',
         life: 0.65,
         maxLife: 0.65
@@ -2478,6 +2499,57 @@
         ctx.fillStyle = '#e2e8f0';
         ctx.shadowBlur = 6;
         ctx.fillText(jt.subtext, 0, 17);
+        ctx.restore();
+      }
+
+      if (this.timingMeter) {
+        const tm = this.timingMeter;
+        const alpha = Math.min(1, (tm.life / tm.maxLife) * 1.5);
+        const barW = 148;
+        const barH = 6;
+        const halfW = barW / 2;
+        const perfRatio = Math.min(1, tm.perfectWindow / tm.maxWindow);
+        const norm = Math.max(-1, Math.min(1, tm.signedDiff / tm.maxWindow));
+        const markerX = norm * halfW;
+        const markerColor = tm.isPerfect ? '#22ffa8' : (tm.signedDiff < 0 ? '#38bdf8' : '#f59e0b');
+
+        ctx.save();
+        ctx.translate(0, 204);
+        ctx.globalAlpha = alpha;
+
+        // Track background
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(-halfW, -barH / 2, barW, barH, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // Perfect center zone
+        ctx.fillStyle = 'rgba(34, 255, 168, 0.25)';
+        ctx.fillRect(-halfW * perfRatio, -barH / 2 + 1, barW * perfRatio, barH - 2);
+
+        // Center 0ms tick
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.7)';
+        ctx.fillRect(-0.5, -barH / 2 - 2, 1, barH + 4);
+
+        // Hit timing needle
+        ctx.fillStyle = markerColor;
+        ctx.shadowColor = markerColor;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.roundRect(markerX - 2, -barH / 2 - 3, 4, barH + 6, 2);
+        ctx.fill();
+
+        // EARLY / LATE labels
+        ctx.shadowBlur = 0;
+        ctx.font = '700 8px Orbitron, sans-serif';
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+        ctx.textAlign = 'right';
+        ctx.fillText('EARLY', -halfW - 6, 3);
+        ctx.textAlign = 'left';
+        ctx.fillText('LATE', halfW + 6, 3);
         ctx.restore();
       }
 
