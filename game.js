@@ -616,12 +616,15 @@
     _bindEvents() {
       window.addEventListener('resize', () => this._resizeCanvas());
 
+      const ATTACK_KEYS = new Set(['Space', 'KeyJ', 'KeyK', 'KeyF', 'KeyD', 'Enter']);
+      this.heldAttackKeys = new Set();
+
       window.addEventListener('keydown', (e) => {
-        if (e.code === 'Space') {
+        if (ATTACK_KEYS.has(e.code)) {
           if (this.state === GAME_STATES.PLAYING) {
             e.preventDefault();
-            if (e.repeat || this.spaceHeld) return;
-            this.spaceHeld = true;
+            if (e.repeat || this.heldAttackKeys.has(e.code)) return;
+            this.heldAttackKeys.add(e.code);
             this.sound.ensureContext();
             this._handleAttack();
           }
@@ -648,15 +651,14 @@
       });
 
       window.addEventListener('keyup', (e) => {
-        if (e.code === 'Space') {
-          this.spaceHeld = false;
-        }
+        this.heldAttackKeys.delete(e.code);
       });
 
       window.addEventListener('blur', () => {
-        this.spaceHeld = false;
+        this.heldAttackKeys.clear();
       });
 
+      dom.canvas.style.touchAction = 'none';
       dom.canvas.addEventListener('pointerdown', (e) => {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
         if (this.state !== GAME_STATES.PLAYING) return;
