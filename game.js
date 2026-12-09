@@ -977,6 +977,10 @@
       return Math.round((hits / total) * 100);
     }
 
+    getComboMultiplier() {
+      return 1 + Math.min(2.0, Math.floor(this.combo / 5) * 0.25);
+    }
+
     getTimingWindows() {
       if (!this.levelCfg.isBoss || !this.boss) {
         return {
@@ -1472,7 +1476,16 @@
         this.missCount++;
         this.score = Math.max(0, this.score - 20);
         this.scoreBumpTimer = 0.16;
-        this.attackRingFlash = 1;
+        this.floatingTexts.push({
+        x: ex,
+        y: ey - 18,
+        text: mult > 1 ? `+${earned} (${mult.toFixed(2).replace(/\.00$/, '.0')}x)` : `+${earned}`,
+        color: isPerfect ? '#22ffa8' : '#38bdf8',
+        life: 0.65,
+        maxLife: 0.65
+      });
+
+      this.attackRingFlash = 1;
         this.attackRingColor = '#ff3b5c';
         this.missGlitchTimer = 1;
         this.screenShake = Math.max(this.screenShake, 7);
@@ -1508,8 +1521,8 @@
       // Successful Hit (PERFECT or GOOD)
       const isPerfect = bestAbsDiff <= windows.perfect;
       const basePts = isPerfect ? 100 : 50;
-      const comboBonus = Math.min(150, this.combo * 5);
-      const earned = basePts + comboBonus;
+      const mult = this.getComboMultiplier();
+      const earned = Math.round(basePts * mult);
 
       this.score += earned;
       this.scoreBumpTimer = 0.18;
@@ -1554,6 +1567,15 @@
         lineWidth: isPerfect ? 3.2 : 2.4,
         cx: ex,
         cy: ey
+      });
+
+      this.floatingTexts.push({
+        x: ex,
+        y: ey - 18,
+        text: mult > 1 ? `+${earned} (${mult.toFixed(2).replace(/\.00$/, '.0')}x)` : `+${earned}`,
+        color: isPerfect ? '#22ffa8' : '#38bdf8',
+        life: 0.65,
+        maxLife: 0.65
       });
 
       this.attackRingFlash = 1;
@@ -1891,8 +1913,8 @@
       dom.hudCombo.textContent = `${this.combo}x`;
       dom.hudCombo.classList.toggle('hot', this.combo >= 8);
       dom.hudCombo.classList.toggle('surge', this.comboMilestoneTimer > 0.65);
-      const bonusPct = (1 + Math.min(150, this.combo * 5) / 100).toFixed(2);
-      dom.hudMultiplier.textContent = `${bonusPct}x`;
+      const multLabel = this.getComboMultiplier().toFixed(2).replace(/\.00$/, '.0');
+      dom.hudMultiplier.textContent = `${multLabel}x`;
 
       // Objectives tracker pills
       const pills = [];
