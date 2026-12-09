@@ -794,6 +794,7 @@
 
     _setState(nextState) {
       this.state = nextState;
+      if (this.heldAttackKeys) this.heldAttackKeys.clear();
       Object.entries(dom.screens).forEach(([key, el]) => {
         el.classList.toggle('active', key === nextState);
       });
