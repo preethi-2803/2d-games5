@@ -319,17 +319,19 @@
       }
     }
 
-    playPerfect() {
-      // Crystal harmonic major-fifth chime + snappy sub transient
-      this._osc('sine', 784, 1568, 0.16, 0.16);
-      this._osc('triangle', 1174.66, 2349.32, 0.19, 0.11, 0.018);
+    playPerfect(combo = 0) {
+      // Crystal harmonic major-fifth chime + snappy sub transient with combo pitch lift
+      const lift = 1 + Math.min(0.12, Math.floor(combo / 4) * 0.015);
+      this._osc('sine', 784 * lift, 1568 * lift, 0.16, 0.16);
+      this._osc('triangle', 1174.66 * lift, 2349.32 * lift, 0.19, 0.11, 0.018);
       this._osc('sine', 220, 90, 0.07, 0.1);
     }
 
-    playGood() {
-      // Clean bright synth pluck
-      this._osc('triangle', 523.25, 783.99, 0.13, 0.13);
-      this._osc('sine', 392, 523.25, 0.1, 0.07, 0.015);
+    playGood(combo = 0) {
+      // Clean bright synth pluck with subtle combo lift
+      const lift = 1 + Math.min(0.08, Math.floor(combo / 5) * 0.012);
+      this._osc('triangle', 523.25 * lift, 783.99 * lift, 0.13, 0.13);
+      this._osc('sine', 392 * lift, 523.25 * lift, 0.1, 0.07, 0.015);
     }
 
     playMiss() {
@@ -1697,8 +1699,8 @@
       this.attackRingColor = isPerfect ? '#22ffa8' : '#38bdf8';
       this.screenShake = Math.max(this.screenShake, isPerfect ? 4.2 : 2.2);
 
-      if (isPerfect) this.sound.playPerfect();
-      else this.sound.playGood();
+      if (isPerfect) this.sound.playPerfect(this.combo);
+      else this.sound.playGood(this.combo);
       this.sound.playDestroy();
 
       const offsetMs = Math.round(bestSignedDiff * 1000);
