@@ -546,7 +546,7 @@
       this.displayedScore = 0;
       this.scoreBumpTimer = 0;
       this.lives = 3;
-      this.combo = 0;
+      this.shieldActive = false;
       this.maxCombo = 0;
       this.destroyedCount = 0;
       this.perfectCount = 0;
@@ -879,7 +879,7 @@
       this.displayedScore = 0;
       this.scoreBumpTimer = 0;
       this.lives = 3;
-      this.combo = 0;
+      this.shieldActive = false;
       this.maxCombo = 0;
       this.destroyedCount = 0;
       this.perfectCount = 0;
@@ -1051,6 +1051,20 @@
       this.transitionAlpha = Math.max(0, this.transitionAlpha - dt * 1.9);
       this.comboMilestoneTimer = Math.max(0, this.comboMilestoneTimer - dt);
       this.scoreBumpTimer = Math.max(0, this.scoreBumpTimer - dt);
+      if (this.shieldActive) {
+        ctx.save();
+        ctx.strokeStyle = '#22f3ff';
+        ctx.shadowColor = '#22f3ff';
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([8, 6]);
+        ctx.lineDashOffset = -this.levelTime * 28;
+        ctx.beginPath();
+        ctx.arc(0, 0, ARENA.CORE_RADIUS + 11, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       if (this.judgmentToast) {
         this.judgmentToast.life -= dt;
         if (this.judgmentToast.life <= 0) this.judgmentToast = null;
@@ -1448,6 +1462,34 @@
     }
 
     _onCoreDamaged(enemy) {
+      if (this.shieldActive) {
+        this.shieldActive = false;
+        this.screenShake = Math.max(this.screenShake, 7);
+        this.sound.playGood();
+        const ex = Math.cos(enemy.angle) * ARENA.CORE_RADIUS;
+        const ey = Math.sin(enemy.angle) * ARENA.CORE_RADIUS;
+        this._spawnParticles(ex, ey, '#22f3ff', 22);
+        this.shockwaves.push({
+          radius: ARENA.CORE_RADIUS,
+          maxRadius: ARENA.CORE_RADIUS + 58,
+          alpha: 0.9,
+          color: '#22f3ff',
+          lineWidth: 3.5,
+          cx: 0,
+          cy: 0
+        });
+        this.floatingTexts.push({
+          x: 0,
+          y: -46,
+          text: '🛡 SHIELD ABSORBED!',
+          color: '#22f3ff',
+          life: 0.95,
+          maxLife: 0.95
+        });
+        this._updateHud();
+        return;
+      }
+
       this.lives = Math.max(0, this.lives - 1);
       this.combo = 0;
       this.missCount++;
@@ -1557,6 +1599,10 @@
       this.scoreBumpTimer = 0.18;
       this.combo++;
       this.maxCombo = Math.max(this.maxCombo, this.combo);
+      if (this.combo === 12 && !this.shieldActive) {
+        this.shieldActive = true;
+        this.showBanner('🛡 BEAT SHIELD ACTIVATED (12x COMBO)!', false, 2.0);
+      }
       this.destroyedCount++;
       if (isPerfect) this.perfectCount++;
       else this.goodCount++;
@@ -2598,6 +2644,20 @@
     }
 
     _drawJudgmentAndMilestone(ctx) {
+      if (this.shieldActive) {
+        ctx.save();
+        ctx.strokeStyle = '#22f3ff';
+        ctx.shadowColor = '#22f3ff';
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([8, 6]);
+        ctx.lineDashOffset = -this.levelTime * 28;
+        ctx.beginPath();
+        ctx.arc(0, 0, ARENA.CORE_RADIUS + 11, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       if (this.judgmentToast) {
         const jt = this.judgmentToast;
         const t = Math.max(0, jt.life / jt.maxLife);
