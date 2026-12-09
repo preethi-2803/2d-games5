@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BEAT BREAKER // G0370 — Neon Rhythm Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- TOP HUD BAR -->
+    <header class="hud-top" aria-label="Game Header HUD">
+      <div class="brand-block">
+        <div class="brand-title-row">
+          <span class="brand-logo" aria-hidden="true">◈</span>
+          <h1 class="game-title">BEAT BREAKER</h1>
+          <span class="game-id-badge">G0370</span>
+        </div>
+        <div id="hudLevelLabel" class="level-badge">MAIN ARENA</div>
+      </div>
+
+      <div class="top-stats-grid">
+        <div class="stat-pill">
+          <span class="stat-label">SCORE</span>
+          <span id="hudScore" class="stat-value neon-cyan">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">TIMER</span>
+          <span id="hudTimer" class="stat-value neon-blue">00:00</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">BEST</span>
+          <span id="hudBestScore" class="stat-value neon-purple">0</span>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <button id="btnPause" class="hud-btn" type="button" title="Pause / Resume (P or Esc)" disabled>PAUSE</button>
+        <button id="btnRestartHud" class="hud-btn" type="button" title="Restart Current Level (R)" disabled>RESTART</button>
+        <button id="btnLevelSelectHud" class="hud-btn" type="button" title="Level Select">LEVEL SELECT</button>
+        <button id="btnSound" class="hud-btn sound-on" type="button" aria-pressed="true" title="Toggle Sound (M)">SOUND: ON</button>
+      </div>
+    </header>
+
+    <!-- MAIN ARENA VIEWPORT -->
+    <main class="arena-wrapper">
+      <canvas id="gameCanvas" aria-label="Beat Breaker Game Arena"></canvas>
+
+      <!-- LEVEL BANNER / TRANSITION TOAST -->
+      <div id="arenaBanner" class="arena-banner hidden" aria-live="polite"></div>
+
+      <!-- OVERLAY: MAIN MENU -->
+      <section id="screenMainMenu" class="overlay-screen active" aria-label="Main Menu">
+        <div class="panel menu-panel">
+          <div class="menu-orbit-emblem" aria-hidden="true">
+            <span class="orbit-ring r1"></span>
+            <span class="orbit-ring r2"></span>
+            <span class="orbit-core">◈</span>
+          </div>
+          <div class="menu-eyebrow">NEON RHYTHM ARCADE // ID: G0370</div>
+          <h2 class="hero-title">BEAT BREAKER</h2>
+          <div class="menu-eq-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <p class="hero-subtitle">
+            Strike incoming geometric threats at the exact moment they align with your central rhythm ring.
+            Miss the beat—and the arena fights back.
+          </p>
+
+          <div class="menu-quick-stats">
+            <div class="quick-stat">
+              <span class="qs-label">UNLOCKED</span>
+              <span id="menuUnlockedVal" class="qs-val">1 / 5</span>
+            </div>
+            <div class="quick-stat">
+              <span class="qs-label">TOTAL BEST</span>
+              <span id="menuBestVal" class="qs-val">0</span>
+            </div>
+            <div class="quick-stat">
+              <span class="qs-label">CONTROLS</span>
+              <span class="qs-val">SPACE / CLICK</span>
+            </div>
+          </div>
+
+          <div class="menu-actions">
+            <button id="btnStartGame" class="btn-primary btn-lg" type="button">START GAME</button>
+            <button id="btnOpenLevelSelect" class="btn-secondary btn-lg" type="button">LEVEL SELECT</button>
+            <button id="btnOpenTutorial" class="btn-ghost btn-lg" type="button">HOW TO PLAY</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: LEVEL SELECTION -->
+      <section id="screenLevelSelect" class="overlay-screen" aria-label="Level Selection">
+        <div class="panel level-select-panel">
+          <div class="panel-header-row">
+            <div>
+              <div class="menu-eyebrow">CAMPAIGN SECTORS</div>
+              <h2 class="panel-title">SELECT LEVEL</h2>
+            </div>
+            <button id="btnBackToMenuFromSelect" class="btn-ghost" type="button">BACK TO MENU</button>
+          </div>
+          <div id="levelCardsGrid" class="level-grid"></div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: TUTORIAL -->
+      <section id="screenTutorial" class="overlay-screen" aria-label="How To Play Tutorial">
+        <div class="panel tutorial-panel">
+          <div class="menu-eyebrow">SYSTEM BRIEFING // TIMING PROTOCOL</div>
+          <h2 class="panel-title">HOW TO PLAY</h2>
+
+          <div class="tutorial-grid">
+            <div class="tut-card">
+              <div class="tut-icon cyan">◎</div>
+              <h3>1. WATCH THE RING</h3>
+              <p>Enemies approach your central core from the arena edges. Each enemy carries a glowing beat ring synchronized to the music.</p>
+            </div>
+            <div class="tut-card">
+              <div class="tut-icon pink">⚡</div>
+              <h3>2. STRIKE ON THE BEAT</h3>
+              <p>Press <strong>SPACEBAR</strong> or <strong>CLICK / TAP</strong> only when an enemy enters the bright cyan Rhythm Target Zone around your core.</p>
+            </div>
+            <div class="tut-card">
+              <div class="tut-icon purple">✦</div>
+              <h3>3. BUILD COMBOS</h3>
+              <p><strong>PERFECT (+100)</strong> &amp; <strong>GOOD (+50)</strong> hits build your combo multiplier. Early or late presses cause a <strong>MISS (-20)</strong> and reset your combo.</p>
+            </div>
+            <div class="tut-card">
+              <div class="tut-icon gold">⚠</div>
+              <h3>4. ADAPT TO HAZARDS</h3>
+              <p>Later arenas unleash tempo disruptions, fake glitch beats, rotating arcs, blackouts, laser sweeps, and the Level 5 Boss!</p>
+            </div>
+          </div>
+
+          <div class="tutorial-actions">
+            <button id="btnTutorialStart" class="btn-primary" type="button">LAUNCH LEVEL 1</button>
+            <button id="btnTutorialBack" class="btn-ghost" type="button">BACK</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: PAUSED -->
+      <section id="screenPaused" class="overlay-screen" aria-label="Game Paused">
+        <div class="panel modal-panel">
+          <div class="menu-eyebrow">TIMELINE SUSPENDED</div>
+          <h2 class="panel-title">PAUSED</h2>
+          <p id="pauseLevelInfo" class="modal-subtext">Level 1 — Beat Beginner</p>
+          <div class="modal-actions">
+            <button id="btnResume" class="btn-primary" type="button">RESUME</button>
+            <button id="btnRestartPause" class="btn-secondary" type="button">RESTART</button>
+            <button id="btnLevelSelectPause" class="btn-ghost" type="button">LEVEL SELECT</button>
+            <button id="btnMenuPause" class="btn-ghost" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: LEVEL COMPLETED -->
+      <section id="screenLevelComplete" class="overlay-screen" aria-label="Level Completed">
+        <div class="panel modal-panel victory-glow">
+          <div class="menu-eyebrow">SECTOR CLEARED</div>
+          <h2 id="completeTitle" class="panel-title neon-cyan">LEVEL COMPLETED</h2>
+          <p id="completeSubtitle" class="modal-subtext">Rhythm synchronization verified.</p>
+
+          <div class="results-grid">
+            <div class="result-item">
+              <span class="res-label">FINAL SCORE</span>
+              <span id="resScore" class="res-val">0</span>
+            </div>
+            <div class="result-item">
+              <span class="res-label">ACCURACY</span>
+              <span id="resAccuracy" class="res-val">100%</span>
+            </div>
+            <div class="result-item">
+              <span class="res-label">MAX COMBO</span>
+              <span id="resMaxCombo" class="res-val">0</span>
+            </div>
+            <div class="result-item">
+              <span class="res-label">LIVES LEFT</span>
+              <span id="resLives" class="res-val">3</span>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button id="btnNextLevel" class="btn-primary" type="button">NEXT LEVEL</button>
+            <button id="btnRetryComplete" class="btn-secondary" type="button">RETRY</button>
+            <button id="btnLevelSelectComplete" class="btn-ghost" type="button">LEVEL SELECT</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: GAME OVER -->
+      <section id="screenGameOver" class="overlay-screen" aria-label="Game Over">
+        <div class="panel modal-panel danger-glow">
+          <div class="menu-eyebrow danger-text">CORE DESYNCHRONIZED</div>
+          <h2 class="panel-title neon-pink">GAME OVER</h2>
+          <p id="gameOverReason" class="modal-subtext">Your energy core was overwhelmed.</p>
+
+          <div class="results-grid">
+            <div class="result-item">
+              <span class="res-label">SCORE</span>
+              <span id="goScore" class="res-val">0</span>
+            </div>
+            <div class="result-item">
+              <span class="res-label">ACCURACY</span>
+              <span id="goAccuracy" class="res-val">0%</span>
+            </div>
+            <div class="result-item">
+              <span class="res-label">MAX COMBO</span>
+              <span id="goMaxCombo" class="res-val">0</span>
+            </div>
+            <div class="result-item">
+              <span class="res-label">DESTROYED</span>
+              <span id="goDestroyed" class="res-val">0</span>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button id="btnRetryGameOver" class="btn-primary" type="button">RETRY</button>
+            <button id="btnLevelSelectGameOver" class="btn-secondary" type="button">LEVEL SELECT</button>
+            <button id="btnMenuGameOver" class="btn-ghost" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY: FINAL VICTORY -->
+      <section id="screenVictory" class="overlay-screen" aria-label="Final Victory">
+        <div class="panel modal-panel gold-glow">
+          <div class="menu-eyebrow gold-text">CHRONO-CORE OMEGA DESTROYED</div>
+          <h2 class="panel-title neon-gold">FINAL VICTORY!</h2>
+          <p class="modal-subtext">You mastered every rhythm arena and conquered The Final Beat!</p>
+
+          <div class="results-grid">
+            <div class="result-item">
+              <span class="res-label">BOSS SCORE</span>
+              <span id="vicScore" class="res-val">0</span>
+            </div>
+            <div class="result-item">
+              <span class="res-label">ACCURACY</span>
+              <span id="vicAccuracy" class="res-val">100%</span>
+            </div>
+            <div class="result-item">
+              <span class="res-label">MAX COMBO</span>
+              <span id="vicMaxCombo" class="res-val">0</span>
+            </div>
+            <div class="result-item">
+              <span class="res-label">LIVES LEFT</span>
+              <span id="vicLives" class="res-val">3</span>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button id="btnPlayAgain" class="btn-primary" type="button">PLAY AGAIN</button>
+            <button id="btnLevelSelectVictory" class="btn-secondary" type="button">LEVEL SELECT</button>
+            <button id="btnMenuVictory" class="btn-ghost" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM HUD BAR -->
+    <footer class="hud-bottom" aria-label="Player Status HUD">
+      <div class="bottom-group">
+        <div class="hud-widget">
+          <span class="stat-label">LIVES</span>
+          <div id="hudLives" class="lives-row" aria-label="3 lives remaining">
+            <span class="life-pip active">◆</span>
+            <span class="life-pip active">◆</span>
+            <span class="life-pip active">◆</span>
+          </div>
+        </div>
+
+        <div class="hud-widget combo-widget">
+          <span class="stat-label">COMBO</span>
+          <div class="combo-value-wrap">
+            <span id="hudCombo" class="combo-value">0x</span>
+            <span id="hudMultiplier" class="multiplier-chip">1.0x</span>
+          </div>
+        </div>
+
+        <div class="hud-widget">
+          <span class="stat-label">ACCURACY</span>
+          <span id="hudAccuracy" class="stat-value neon-cyan">100%</span>
+        </div>
+
+        <div class="hud-widget">
+          <span class="stat-label">BPM</span>
+          <div class="bpm-wrap">
+            <span id="bpmPulseDot" class="bpm-dot"></span>
+            <span id="hudBpm" class="stat-value neon-pink">100</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="hudObjectives" class="objectives-bar" aria-label="Level Objectives">
+        <span class="obj-placeholder">SPACEBAR or CLICK on the beat to destroy incoming threats</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
