@@ -1180,10 +1180,14 @@
       const travelSec = travelBeats * beatSec;
       const spawnRadius = fromBoss ? 195 : ARENA.SPAWN_RADIUS;
       const style = ENEMY_STYLES[styleKey] || ENEMY_STYLES.triangle;
+      const canCurve = !isFake && (this.levelCfg.id >= 2 || fromBoss) && style.sides >= 5;
+      const curveAmp = canCurve ? (Math.random() > 0.5 ? 1 : -1) * (0.28 + Math.random() * 0.22) : 0;
 
       this.enemies.push({
         id: Math.random().toString(36).slice(2),
         angle,
+        baseAngle: angle,
+        curveAmp,
         spawnRadius,
         radius: spawnRadius,
         spawnTime: this.levelTime,
@@ -1363,8 +1367,12 @@
         const progress = (this.levelTime - e.spawnTime) / e.travelSec;
         if (progress <= 1) {
           e.radius = e.spawnRadius + (ARENA.TARGET_RADIUS - e.spawnRadius) * progress;
+          if (e.curveAmp) {
+            e.angle = e.baseAngle + Math.sin(progress * Math.PI) * e.curveAmp;
+          }
         } else {
           // Continue moving inward from Target Ring toward Core at same radial speed
+          e.angle = e.baseAngle;
           const radialSpeed = (e.spawnRadius - ARENA.TARGET_RADIUS) / e.travelSec;
           e.radius = ARENA.TARGET_RADIUS - radialSpeed * (this.levelTime - e.targetTime);
         }
