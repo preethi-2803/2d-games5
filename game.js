@@ -1136,6 +1136,15 @@
 
     _onBeatTick() {
       this.beatPulse = 1;
+      if (this.combo >= 10) {
+        const auraAngle = Math.random() * Math.PI * 2;
+        this._spawnParticles(
+          Math.cos(auraAngle) * ARENA.CORE_RADIUS,
+          Math.sin(auraAngle) * ARENA.CORE_RADIUS,
+          '#fbbf24',
+          4
+        );
+      }
       dom.bpmPulseDot.classList.add('pulse');
       setTimeout(() => dom.bpmPulseDot.classList.remove('pulse'), 90);
       const bossPhase = this.boss ? this.boss.phase : 1;
@@ -1655,6 +1664,7 @@
       });
 
       this._spawnParticles(ex, ey, bestTarget.style.color, isPerfect ? 28 : 18);
+      this._spawnParticles(ex * 0.5, ey * 0.5, isPerfect ? '#22ffa8' : '#38bdf8', 6);
       this._spawnShards(ex, ey, bestTarget.style.color, bestTarget.style.sides, isPerfect ? 7 : 5);
       this.hitFlares.push({
         x: ex,
