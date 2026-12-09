@@ -829,12 +829,12 @@
         card.innerHTML = `
           <div>
             <div class="lc-top">
-              <span class="lc-num">SECTOR ${lvl.id}</span>
+              <span class="lc-num">SECTOR ${lvl.id}${best > 0 ? ' • ✓ CLEARED' : ''}</span>
               <span class="lc-diff">${lvl.difficulty}</span>
             </div>
             <h3 class="lc-name">Level ${lvl.id} – ${toTitle(lvl.name)}</h3>
             <p class="lc-theme">${lvl.theme}</p>
-            <div class="lc-goal">${goalLabel} • ${lvl.bpm} BPM</div>
+            <div class="lc-goal">${goalLabel} • ${lvl.bpm} BPM${lvl.minAccuracy > 0 ? ` • ≥${lvl.minAccuracy}% ACC` : ''}</div>
             ${unlocked ? '' : `<div class="lc-lock-badge">🔒 CLEAR LEVEL ${lvl.id - 1} TO UNLOCK</div>`}
           </div>
           <div>
