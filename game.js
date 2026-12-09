@@ -905,6 +905,7 @@
 
       this.disruptionTimer = 0;
       this.nextDisruptionAt = 11;
+      this.intensitySurgeShown = false;
       this.blackoutTimer = 0;
       this.nextBlackoutAt = 15;
       this.bpmPhaseIndex = 0;
@@ -1032,6 +1033,14 @@
 
       this.levelTime += dt;
       this.timeRemaining = Math.max(0, this.timeRemaining - dt);
+
+      if (!this.levelCfg.isBoss && this.levelCfg.id >= 2 && !this.intensitySurgeShown) {
+        const elapsedRatio = this.levelTime / Math.max(1, this.levelCfg.duration);
+        if (elapsedRatio >= 0.7) {
+          this.intensitySurgeShown = true;
+          this.showBanner('⚡ INTENSITY SURGE — STAY ON BEAT!', false, 2.2);
+        }
+      }
 
       // Visual decay & smooth score interpolation
       this.beatPulse = Math.max(0, this.beatPulse - dt * 3.8);
