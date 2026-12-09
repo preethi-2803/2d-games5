@@ -517,6 +517,8 @@
       this.sound = new SoundEngine();
       this.progress = loadProgress();
       this.timingOffsetMs = Number(this.progress.timingOffsetMs) || 0;
+      this.prefersReducedMotion = typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       this.sound.setEnabled(this.progress.soundEnabled);
 
       this.state = GAME_STATES.MAIN_MENU;

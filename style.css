@@ -180,6 +180,14 @@ body {
   to { transform: scale(1.08); }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .stat-value.urgent,
+  .bpm-dot,
+  .menu-eq-bars span {
+    animation: none !important;
+  }
+}
+
 .neon-gold {
   color: var(--gold);
   text-shadow: 0 0 14px rgba(251, 191, 36, 0.65);
