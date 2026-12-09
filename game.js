@@ -403,7 +403,8 @@
       unlockedLevel: 1,
       bestScores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
       bestAccuracy: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
-      soundEnabled: true
+      soundEnabled: true,
+      timingOffsetMs: 0
     };
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -413,7 +414,8 @@
         unlockedLevel: Math.min(5, Math.max(1, Number(parsed.unlockedLevel) || 1)),
         bestScores: { ...fallback.bestScores, ...(parsed.bestScores || {}) },
         bestAccuracy: { ...fallback.bestAccuracy, ...(parsed.bestAccuracy || {}) },
-        soundEnabled: parsed.soundEnabled !== undefined ? Boolean(parsed.soundEnabled) : true
+        soundEnabled: parsed.soundEnabled !== undefined ? Boolean(parsed.soundEnabled) : true,
+        timingOffsetMs: Math.max(-150, Math.min(150, Number(parsed.timingOffsetMs) || 0))
       };
     } catch {
       return fallback;
