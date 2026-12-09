@@ -512,6 +512,7 @@
       this.ctx = dom.canvas.getContext('2d');
       this.sound = new SoundEngine();
       this.progress = loadProgress();
+      this.timingOffsetMs = Number(this.progress.timingOffsetMs) || 0;
       this.sound.setEnabled(this.progress.soundEnabled);
 
       this.state = GAME_STATES.MAIN_MENU;
@@ -647,6 +648,14 @@
         }
         if (e.code === 'KeyM') {
           this.toggleSound();
+          return;
+        }
+        if (e.code === 'BracketLeft' || e.code === 'Minus') {
+          this.adjustTimingOffset(-10);
+          return;
+        }
+        if (e.code === 'BracketRight' || e.code === 'Equal') {
+          this.adjustTimingOffset(10);
         }
       });
 
@@ -976,6 +985,14 @@
       const total = hits + this.missCount;
       if (total === 0) return 100;
       return Math.round((hits / total) * 100);
+    }
+
+    adjustTimingOffset(deltaMs) {
+      this.timingOffsetMs = Math.max(-150, Math.min(150, (this.timingOffsetMs || 0) + deltaMs));
+      this.progress.timingOffsetMs = this.timingOffsetMs;
+      saveProgress(this.progress);
+      const sign = this.timingOffsetMs > 0 ? '+' : '';
+      this.showBanner(`⏱ TIMING OFFSET: ${sign}${this.timingOffsetMs}ms`, false, 1.4);
     }
 
     getComboMultiplier() {
@@ -1540,9 +1557,10 @@
       let bestAbsDiff = Infinity;
       let bestSignedDiff = 0;
 
+      const offsetSec = (this.timingOffsetMs || 0) / 1000;
       for (const e of this.enemies) {
         if (e.isFake || e.dead) continue;
-        const signedDiff = this.levelTime - e.targetTime;
+        const signedDiff = (this.levelTime - e.targetTime) - offsetSec;
         const diff = Math.abs(signedDiff);
         if (diff <= windows.good && diff < bestAbsDiff) {
           bestAbsDiff = diff;
