@@ -1418,6 +1418,17 @@
       const nextPhase = this.boss.hp <= 6 ? 3 : this.boss.hp <= 13 ? 2 : 1;
       if (nextPhase !== this.boss.phase) {
         this.boss.phase = nextPhase;
+        this.screenShake = Math.max(this.screenShake, 10);
+        this.shockwaves.push({
+          radius: 16,
+          maxRadius: 210,
+          alpha: 0.95,
+          color: nextPhase === 3 ? '#ff2e93' : '#fbbf24',
+          lineWidth: 4,
+          cx: this.boss.x,
+          cy: this.boss.y
+        });
+        this._spawnParticles(this.boss.x, this.boss.y, nextPhase === 3 ? '#ff2e93' : '#fbbf24', 28);
         if (nextPhase === 2) {
           this.currentBpm = 130;
           this.rotators = [
@@ -1432,6 +1443,7 @@
           this.sound.playDisruption();
           this.showBanner('🔥 BOSS PHASE 3 — FINAL OVERDRIVE!', true, 2.6);
         }
+        this._updateHud();
       }
     }
 
