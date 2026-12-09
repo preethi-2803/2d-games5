@@ -2296,9 +2296,10 @@
       ctx.save();
       const alphaMul = isBlackout ? 0.12 : 1;
 
-      // Ambient stars
+      // Ambient stars with gentle twinkle
       for (const s of this.stars) {
-        ctx.fillStyle = `rgba(186, 230, 253, ${s.alpha * alphaMul})`;
+        const twinkle = 0.65 + 0.35 * Math.sin(this.levelTime * 2.2 + s.x * 0.05);
+        ctx.fillStyle = `rgba(186, 230, 253, ${s.alpha * twinkle * alphaMul})`;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
@@ -2318,6 +2319,20 @@
           ctx.beginPath();
           ctx.moveTo(Math.cos(a) * ARENA.TARGET_RADIUS, Math.sin(a) * ARENA.TARGET_RADIUS);
           ctx.lineTo(Math.cos(a) * ARENA.BORDER_RADIUS, Math.sin(a) * ARENA.BORDER_RADIUS);
+          ctx.stroke();
+        }
+
+        // Beat-reactive perimeter equalizer ticks
+        ctx.strokeStyle = pal.accent;
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = 0.32 + this.beatPulse * 0.45;
+        for (let i = 0; i < 24; i++) {
+          const a = (i * Math.PI * 2) / 24 + this.levelTime * 0.08;
+          const r1 = ARENA.BORDER_RADIUS + 5;
+          const r2 = r1 + 5 + this.beatPulse * (i % 2 === 0 ? 11 : 6);
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+          ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
           ctx.stroke();
         }
       }
