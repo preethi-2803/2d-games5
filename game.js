@@ -652,7 +652,18 @@
           this.startLevel(this.progress.unlockedLevel || 1);
           return;
         }
-        if (e.code === 'KeyR' && (this.state === GAME_STATES.PLAYING || this.state === GAME_STATES.PAUSED)) {
+        if (e.code === 'Enter' && this.state === GAME_STATES.GAME_OVER) {
+          e.preventDefault();
+          this.startLevel(this.currentLevelIndex + 1);
+          return;
+        }
+        if (e.code === 'Enter' && this.state === GAME_STATES.LEVEL_COMPLETED) {
+          e.preventDefault();
+          const nextId = Math.min(5, this.currentLevelIndex + 2);
+          this.startLevel(nextId);
+          return;
+        }
+        if (e.code === 'KeyR' && (this.state === GAME_STATES.PLAYING || this.state === GAME_STATES.PAUSED || this.state === GAME_STATES.GAME_OVER || this.state === GAME_STATES.LEVEL_COMPLETED)) {
           e.preventDefault();
           this.startLevel(this.currentLevelIndex + 1);
           return;
