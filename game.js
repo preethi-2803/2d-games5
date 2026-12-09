@@ -676,6 +676,15 @@
 
       window.addEventListener('blur', () => {
         this.heldAttackKeys.clear();
+        if (this.state === GAME_STATES.PLAYING && !this.levelEnding) {
+          this.pauseGame();
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && this.state === GAME_STATES.PLAYING && !this.levelEnding) {
+          this.pauseGame();
+        }
       });
 
       dom.canvas.style.touchAction = 'none';
