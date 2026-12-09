@@ -1990,6 +1990,8 @@
     _triggerBossDefeated() {
       this.levelEnding = true;
       this.endingSequenceTimer = 1.35;
+      this.shieldActive = false;
+      this.timingMeter = null;
       this.enemies = [];
       this.screenShake = 20;
       this.score += this.lives * 250;
