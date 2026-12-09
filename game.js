@@ -1966,6 +1966,12 @@
           text: `ACCURACY: ${acc}% (≥${cfg.minAccuracy}%)`,
           done: acc >= cfg.minAccuracy
         });
+        if (cfg.minCombo > 0) {
+          pills.push({
+            text: `MAX COMBO: ${Math.min(this.maxCombo, cfg.minCombo)}/${cfg.minCombo}x`,
+            done: this.maxCombo >= cfg.minCombo
+          });
+        }
         if (cfg.id === 1) {
           const tutDone = this.destroyedCount >= cfg.targetKills && acc >= cfg.minAccuracy;
           pills.push({
