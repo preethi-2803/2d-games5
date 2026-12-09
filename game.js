@@ -1568,6 +1568,18 @@
         cx: ex,
         cy: ey
       });
+      if (isPerfect) {
+        this.shockwaves.push({
+          radius: 14,
+          maxRadius: 118,
+          alpha: 0.6,
+          color: '#22f3ff',
+          lineWidth: 1.8,
+          cx: ex,
+          cy: ey
+        });
+        this._spawnParticles(ex, ey, '#ffffff', 10);
+      }
 
       this.floatingTexts.push({
         x: ex,
@@ -2508,11 +2520,21 @@
       if (this.judgmentToast) {
         const jt = this.judgmentToast;
         const t = Math.max(0, jt.life / jt.maxLife);
-        const pop = 1 + Math.sin((1 - t) * Math.PI) * 0.16;
+        const age = 1 - t;
+        const pop = age < 0.18
+          ? 0.75 + (age / 0.18) * 0.42
+          : 1 + Math.sin(age * Math.PI) * 0.1;
+        const driftY = age * -8;
         ctx.save();
-        ctx.translate(0, 174);
+        ctx.translate(0, 174 + driftY);
         ctx.scale(pop, pop);
         ctx.globalAlpha = Math.min(1, t * 1.6);
+
+        ctx.fillStyle = 'rgba(4, 9, 24, 0.65)';
+        ctx.beginPath();
+        ctx.roundRect(-84, -22, 168, 46, 10);
+        ctx.fill();
+
         ctx.font = '900 22px Orbitron, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = jt.color;
