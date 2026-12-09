@@ -1843,7 +1843,8 @@
     }
 
     _spawnParticles(x, y, color, count) {
-      for (let i = 0; i < count; i++) {
+      const actualCount = this.prefersReducedMotion ? Math.max(1, Math.ceil(count * 0.5)) : count;
+      for (let i = 0; i < actualCount; i++) {
         const ang = Math.random() * Math.PI * 2;
         const spd = 65 + Math.random() * 210;
         const life = 0.35 + Math.random() * 0.4;
@@ -1857,6 +1858,9 @@
           life,
           maxLife: life
         });
+      }
+      if (this.particles.length > 260) {
+        this.particles.splice(0, this.particles.length - 260);
       }
     }
 
